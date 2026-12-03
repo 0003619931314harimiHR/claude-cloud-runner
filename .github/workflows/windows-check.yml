@@ -1,0 +1,29 @@
+on:
+  workflow_dispatch:
+
+jobs:
+  system-check:
+    runs-on: windows-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check CPU
+        shell: pwsh
+        run: |
+          Write-Host "=== CPU INFORMATION ==="
+          Get-CimInstance Win32_Processor | Format-List Name, NumberOfCores, NumberOfLogicalProcessors
+
+      - name: Check Windows and RAM
+        shell: pwsh
+        run: |
+          Write-Host "=== WINDOWS INFORMATION ==="
+          Get-CimInstance Win32_OperatingSystem | Format-List Caption, OSArchitecture
+          Write-Host "=== MEMORY (GB) ==="
+          $os = Get-CimInstance Win32_OperatingSystem
+          [math]::Round($os.TotalVisibleMemorySize / 1MB, 2)
+
+      - name: Check system architecture
+        shell: pwsh
+        run: |
+          Write-Host "=== PROCESS ARCHITECTURE ==="
+          [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
